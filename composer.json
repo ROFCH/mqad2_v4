@@ -9,9 +9,11 @@
         "php": "^8.2",
         "barryvdh/laravel-dompdf": "^3.1",
         "filament/filament": "^3.3",
-        "intervention/image": "^3.11",
         "laravel/framework": "^11.31",
         "laravel/tinker": "^2.9",
+        "livewire/flux": "^1.1",
+        "livewire/flux-pro": "^1.1",
+        "livewire/livewire": "^3.5",
         "maatwebsite/excel": "^3.1",
         "phpoffice/phpword": "^1.4",
         "spatie/laravel-activitylog": "^4.9"
@@ -75,5 +77,11 @@
         }
     },
     "minimum-stability": "stable",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "repositories": {
+        "flux-pro": {
+            "type": "composer",
+            "url": "https://composer.fluxui.dev"
+        }
+    }
 }

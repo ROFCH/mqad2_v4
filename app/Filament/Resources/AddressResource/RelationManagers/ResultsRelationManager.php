@@ -100,10 +100,10 @@ public function form(Form $form): Form
 
                 Forms\Components\Select::make('sample_id')
                     ->label('ProbeNr')
-                    
+
                     ->default(0)
                     ->options(collect(range(0, 9))->mapWithKeys(fn ($i) => [$i => (string) $i])->all()),
-                    
+
 
                 Select::make('unit_id')
                     ->label('Einheit')
@@ -122,7 +122,7 @@ public function form(Form $form): Form
                                 $unit->id => optional($unit->unitSymbol)?->textde . " ({$unit->id})",
                             ]);
                     })
-                    
+
                     // ->default(function (callable $get) {
                     //     $methodId = $get('method_id');
                     //     $method = \App\Models\Method::find($methodId);
@@ -132,7 +132,7 @@ public function form(Form $form): Form
                     //         ->orderBy('sort')
                     //         ->value('id'); // 👈 liefert nur die ID des ersten Treffers
                     // })
-                    
+
 
 
                     ->nullable(),
@@ -140,8 +140,8 @@ public function form(Form $form): Form
 
 
 
-                    
-                
+
+
                 Forms\Components\TextInput::make('device_num')
                     ->columnStart(1)
                     ->label('Gerätenummer')
@@ -155,8 +155,8 @@ public function form(Form $form): Form
                     ->numeric(),
                 Forms\Components\TextInput::make('room_num')
                     ->label('Zimmernr')
-                    ->nullable() ,    
-               
+                    ->nullable() ,
+
                 Select::make('staff_id')
                     ->label('Mitarbeiter')
                     ->searchable()
@@ -220,7 +220,7 @@ public function form(Form $form): Form
             //             : "❌ Abweichung: {$diff} > Toleranz: {$tolerance}";
             //     }),
 
-            
+
             Forms\Components\TextInput::make('additional_value')
                 ->label("Zusatzwert (mm)"),
 
@@ -238,16 +238,16 @@ public function form(Form $form): Form
                 return $query
                     ->join('methods', 'results.method_id', '=', 'methods.id')
                     ->join('substances', 'methods.substance_id', '=', 'substances.id')
-                    ->join('products', 'substances.product_id', '=', 'products.id') 
-                    ->leftJoin('instruments', 'methods.instrument_id', '=', 'instruments.id') 
+                    ->join('products', 'substances.product_id', '=', 'products.id')
+                    ->leftJoin('instruments', 'methods.instrument_id', '=', 'instruments.id')
                     ->orderBy('products.code')
                     ->orderBy('results.staff_id')
-                    ->orderBy('results.sample_id') 
+                    ->orderBy('results.sample_id')
                     ->orderBy('results.device_num')
                     ->orderBy('substances.sort')
                     ->orderBy('substances.textde')
-                    ->orderBy('methods.sort_protocol')           
-                    ->orderBy('instruments.textde') 
+                    ->orderBy('methods.sort_protocol')
+                    ->orderBy('instruments.textde')
                     ->select('results.*');
             })
 
@@ -264,17 +264,17 @@ public function form(Form $form): Form
                 ->sortable()
                 ->searchable(),
             Tables\Columns\TextColumn::make('sample_id')
-                ->label('Probe'), 
+                ->label('Probe'),
             Tables\Columns\TextColumn::make('method.substance.textde')
                 ->label('Substanz')
                 ->searchable()
                 ->sortable(),
             Tables\Columns\TextColumn::make('method.instrument.textde')
                 ->label('Gerät')
-                ->sortable(),      
+                ->sortable(),
                 Tables\Columns\TextColumn::make('method.number')
-                ->sortable(),      
-            
+                ->sortable(),
+
 Tables\Columns\TextInputColumn::make('value')
     ->label('Wert')
 
@@ -291,7 +291,7 @@ Tables\Columns\TextInputColumn::make('value')
     JS,
 ])
 
-    
+
     ->extraAttributes([
 
 
@@ -391,7 +391,7 @@ Tables\Columns\TextInputColumn::make('value')
             TextColumn::make('converted_mean')
                 ->label('Mean (umgerechnet)')
                 ->state(fn($record) => number_format($record->converted_mean, 3)),
-            
+
 
             BadgeColumn::make('r_converted')
                 ->label('r (umgerechnet)')
@@ -413,7 +413,7 @@ Tables\Columns\TextInputColumn::make('value')
                 ->label('Gerätenummer')
                 ->searchable(),
             Tables\Columns\TextColumn::make('device.textde')
-                ->label('Zusatzmethode'),    
+                ->label('Zusatzmethode'),
             Tables\Columns\TextColumn::make('device_id')
             ->toggleable(isToggledHiddenByDefault: true),
             Tables\Columns\TextColumn::make('serialnumber')
@@ -464,11 +464,11 @@ SelectFilter::make('survey_id')
                     //->where('regular', 0)
                     ->orderByDesc('year')
                     ->orderByDesc('quarter')
-                    ->orderByRaw('suffix IS NOT NULL') 
+                    ->orderByRaw('suffix IS NOT NULL')
                     ->orderByDesc('suffix')
                     ->select('id')
                     ->selectRaw("CONCAT(year, '-', quarter, ' ', COALESCE(suffix, ''), ' (', id, ')') as label")
-                    ->pluck('label', 'id')     
+                    ->pluck('label', 'id')
                     ->toArray();
             })
             // erstes (höchstes) Element als Default
@@ -478,13 +478,13 @@ SelectFilter::make('survey_id')
                     //->where('regular', 0)
                     ->orderByDesc('year')
                     ->orderByDesc('quarter')
-                    ->orderByRaw('suffix IS NOT NULL') 
+                    ->orderByRaw('suffix IS NOT NULL')
                     ->orderByDesc('suffix')
-                    ->value('id'); 
+                    ->value('id');
             })
-            
+
             ->preload()
-            ->placeholder('Alle'), 
+            ->placeholder('Alle'),
 
 
             ])
@@ -495,7 +495,7 @@ SelectFilter::make('survey_id')
            // Neuen Eintrag erstellen
             Action::make('createResultEntry')
                 ->label('Neuen Eintrag')
-                
+
                 ->icon('heroicon-m-plus')
                 ->form([
                     Grid::make(4)->schema([
@@ -666,6 +666,19 @@ Select::make('method_id')
 
                 // Neuen Eintrag erstellen
 
+            // Fast edit
+            Action::make('fast')
+                ->label('Schnelleingabe')
+                ->icon('heroicon-o-forward')
+                ->openUrlInNewTab(true)
+                ->url(function ($livewire) {
+                    $addressId = $livewire->ownerRecord->id;
+                    $surveyId = $livewire->tableFilters['survey_id']['value'] ?? null;
+                    if ($addressId !== null && $surveyId !== null) {
+                        return route('fast-entry', ['address_id' => $addressId]);
+                    }
+                    return '#';
+                }),
 
 
             // B09 einfügen Action
@@ -761,7 +774,7 @@ Select::make('method_id')
                                 $query->where('product_id', 69);
                             })
                             ->get();
-                        
+
                         $count = 0;
 
                         foreach ($methods as $method) {
@@ -769,7 +782,7 @@ Select::make('method_id')
                             // die korrekte Einheit für diese Methode ermitteln
                             $unitId = \App\Models\Unit::where('substance_id', $method->substance_id)
                                 ->orderBy('sort') // sort = 1 → niedrigste zuerst
-                                ->value('id');  
+                                ->value('id');
 
                             $address->results()->create([
                                 'method_id' => $method->id,
@@ -779,10 +792,10 @@ Select::make('method_id')
                                 'value' => null,
                                 'additional_value' => null,
                                 'created_at' => now(),
-                                'staff_id' => 0,   
+                                'staff_id' => 0,
                             ]);
                             $count++;
-                            
+
                             }
 
 
@@ -803,8 +816,8 @@ Select::make('method_id')
 
 
             // H3 einfügen Action
-        
-            
+
+
                   Action::make('add h03')
                     ->icon('heroicon-o-plus-circle')
                     ->label('H03 Einfügen')
@@ -814,7 +827,7 @@ Select::make('method_id')
                         Forms\Components\Checkbox::make('force')
                             ->label('Einfügen auch wenn bereits H03 Einträge vorhanden sind.')
                             ->default(false),
-                        
+
                             Forms\Components\Checkbox::make('force_without_order')
                             ->label('Einfügen, auch wenn H03 nicht bestellt wurde.')
                             ->default(false),
@@ -842,7 +855,7 @@ Select::make('method_id')
                         $address = $livewire->ownerRecord;
                         $addressId = $livewire->ownerRecord->id;
                         $surveyId = $livewire->tableFilters['survey_id']['value'] ?? null;
-                        
+
                         if (!$surveyId) {
                             Notification::make()
                                 ->title('Fehlender Filter')
@@ -931,7 +944,7 @@ Select::make('method_id')
                                     'survey_id' => $surveyId,
                                     'address_id' => $addressId,
                                     'sample_id' => $sampleId,
-                                    'method_id' => $method->id, 
+                                    'method_id' => $method->id,
                                     'unit_id' => $unitId,
                                     'method_num' => null,
                                     'value' => null,
@@ -951,12 +964,12 @@ Select::make('method_id')
                     ->modalHeading('H03 erstellen')
                     ->modalSubmitActionLabel('Erstellen')
                     ->color('success'),
-           
+
 
             // H3 Action fertig
 
 
- 
+
 
 
 
@@ -1201,4 +1214,3 @@ $duplicateList = $duplicates->map(function ($dup) {
 
 
 }
-
